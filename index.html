@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>こども算数ゲーム</title>
+    <style>
+        :root {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans JP", sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #0b1020;
+            color: #eef2ff;
+            display: grid;
+            place-items: center;
+            min-height: 100vh;
+        }
+
+        .app {
+            width: min(920px, 94vw);
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 18px;
+            padding: 18px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+        }
+
+        h1 {
+            margin: 6px 0 14px;
+            font-size: 22px;
+            letter-spacing: .02em;
+        }
+
+        .row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 14px;
+        }
+
+        .top {
+            display: grid;
+            grid-template-columns: 1.2fr .8fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 760px) {
+            .top {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        label {
+            font-size: 12px;
+            opacity: .9;
+        }
+
+        select,
+        input[type="number"],
+        button {
+            font-size: 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(0, 0, 0, 0.25);
+            color: #eef2ff;
+            padding: 10px 12px;
+        }
+
+        button {
+            cursor: pointer;
+            background: rgba(99, 102, 241, 0.25);
+        }
+
+        button:hover {
+            background: rgba(99, 102, 241, 0.35);
+        }
+
+        .big {
+            font-size: clamp(34px, 5vw, 56px);
+            text-align: center;
+            margin: 6px 0 10px;
+        }
+
+        .hint {
+            opacity: .85;
+            font-size: 13px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .ok {
+            color: #86efac;
+        }
+
+        .ng {
+            color: #fca5a5;
+        }
+
+        .grid2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        @media (max-width: 540px) {
+            .grid2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .stars {
+            font-size: 18px;
+            letter-spacing: 2px;
+        }
+
+        .footer {
+            opacity: .7;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+        <h1>🧮 こども算数ゲーム（たし算・ひき算）</h1>
+
+        <div class="top">
+            <div class="card">
+                <div class="row">
+                    <div>
+                        <label>モード</label><br />
+                        <select id="mode">
+                            <option value="add">たし算</option>
+                            <option value="sub">ひき算</option>
+                            <option value="mix">まぜる</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>レベル（数字の大きさ）</label><br />
+                        <select id="level">
+                            <option value="1">レベル1（0〜10）</option>
+                            <option value="2">レベル2（0〜20）</option>
+                            <option value="3">レベル3（0〜50）</option>
+                            <option value="4">レベル4（0〜100）</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>問題数</label><br />
+                        <select id="total">
+                            <option>10</option>
+                            <option>20</option>
+                            <option>30</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>ひき算はマイナス禁止</label><br />
+                        <select id="noMinus">
+                            <option value="yes">はい（おすすめ）</option>
+                            <option value="no">いいえ</option>
+                        </select>
+                    </div>
+
+                    <div style="margin-left:auto" class="row">
+                        <button id="startBtn">スタート</button>
+                        <button id="resetBtn">リセット</button>
+                    </div>
+                </div>
+
+                <div class="big" id="question">スタートを押してね！</div>
+
+                <div class="row" style="justify-content:center">
+                    <input id="answer" type="number" inputmode="numeric" placeholder="こたえ"
+                        style="width: 180px; text-align:center;" />
+                    <button id="okBtn">OK</button>
+                    <button id="skipBtn">わからない</button>
+                </div>
+
+                <div class="hint" id="message" style="text-align:center; margin-top:10px;"></div>
+            </div>
+
+            <div class="card">
+                <div class="stats">
+                    <div class="pill">のこり：<b id="remain">-</b></div>
+                    <div class="pill">せいかい：<b class="ok" id="correct">0</b></div>
+                    <div class="pill">まちがい：<b class="ng" id="wrong">0</b></div>
+                    <div class="pill">れんぞく：<b id="streak">0</b></div>
+                </div>
+
+                <div style="margin-top:12px;">
+                    <div>ごほうび ⭐</div>
+                    <div class="stars" id="stars">☆☆☆☆☆</div>
+                    <div class="hint">5問連続で⭐が1つ増えるよ（最大5つ）</div>
+                </div>
+
+                <div style="margin-top:12px;" class="grid2">
+                    <button id="sayBtn">もんだいを読む</button>
+                    <button id="bigBtn">大きい文字</button>
+                </div>
+
+                <div class="footer">
+                    ヒント：<br />
+                    ・EnterキーでもOKできるよ<br />
+                    ・「わからない」は答えを見て次へ進めるよ
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (() => {
+            const $ = (id) => document.getElementById(id);
+
+            const modeEl = $("mode");
+            const levelEl = $("level");
+            const totalEl = $("total");
+            const noMinusEl = $("noMinus");
+
+            const startBtn = $("startBtn");
+            const resetBtn = $("resetBtn");
+            const okBtn = $("okBtn");
+            const skipBtn = $("skipBtn");
+            const sayBtn = $("sayBtn");
+            const bigBtn = $("bigBtn");
+
+            const qEl = $("question");
+            const aEl = $("answer");
+            const msgEl = $("message");
+
+            const remainEl = $("remain");
+            const correctEl = $("correct");
+            const wrongEl = $("wrong");
+            const streakEl = $("streak");
+            const starsEl = $("stars");
+
+            let state = null;
+
+            const maxByLevel = (lv) => ({ 1: 10, 2: 20, 3: 50, 4: 100 }[lv] ?? 10);
+
+            function randInt(min, max) { // inclusive
+                return Math.floor(Math.random() * (max - min + 1)) + min;
+            }
+
+            function pickOp(mode) {
+                if (mode === "mix") return (Math.random() < 0.5) ? "add" : "sub";
+                return mode;
+            }
+
+            function nextProblem() {
+                const max = maxByLevel(Number(levelEl.value));
+                const op = pickOp(modeEl.value);
+                let a = randInt(0, max);
+                let b = randInt(0, max);
+
+                // ひき算でマイナス禁止なら a>=b にする
+                if (op === "sub" && noMinusEl.value === "yes" && a < b) [a, b] = [b, a];
+
+                const symbol = (op === "add") ? "＋" : "－";
+                const answer = (op === "add") ? (a + b) : (a - b);
+
+                state.current = { a, b, op, symbol, answer };
+                qEl.textContent = `${a} ${symbol} ${b} ＝ ?`;
+                msgEl.textContent = "";
+                aEl.value = "";
+                aEl.focus();
+            }
+
+            function updateUI() {
+                if (!state) {
+                    remainEl.textContent = "-";
+                    correctEl.textContent = "0";
+                    wrongEl.textContent = "0";
+                    streakEl.textContent = "0";
+                    starsEl.textContent = "☆☆☆☆☆";
+                    qEl.textContent = "スタートを押してね！";
+                    msgEl.textContent = "";
+                    return;
+                }
+                remainEl.textContent = String(state.total - state.done);
+                correctEl.textContent = String(state.correct);
+                wrongEl.textContent = String(state.wrong);
+                streakEl.textContent = String(state.streak);
+
+                const starCount = Math.min(5, Math.floor(state.bestStreak / 5));
+                starsEl.textContent = "★".repeat(starCount) + "☆".repeat(5 - starCount);
+            }
+
+            function finish() {
+                const total = state.total;
+                const score = Math.round((state.correct / total) * 100);
+                qEl.textContent = `おわり！ せいかい ${state.correct}/${total}（${score}点）`;
+                msgEl.textContent = "もう1回やる？「スタート」で新しく始まるよ。";
+                aEl.blur();
+                updateUI();
+            }
+
+            function start() {
+                state = {
+                    total: Number(totalEl.value),
+                    done: 0,
+                    correct: 0,
+                    wrong: 0,
+                    streak: 0,
+                    bestStreak: 0,
+                    current: null
+                };
+                updateUI();
+                nextProblem();
+            }
+
+            function reset() {
+                state = null;
+                updateUI();
+            }
+
+            function check() {
+                if (!state) return;
+                const v = aEl.value;
+                if (v === "" || v === null) {
+                    msgEl.textContent = "こたえを入れてね 🙂";
+                    return;
+                }
+                const userAns = Number(v);
+                const { answer } = state.current;
+
+                state.done += 1;
+
+                if (userAns === answer) {
+                    state.correct += 1;
+                    state.streak += 1;
+                    state.bestStreak = Math.max(state.bestStreak, state.streak);
+                    msgEl.innerHTML = `<span class="ok">せいかい！</span> 🎉`;
+                } else {
+                    state.wrong += 1;
+                    state.streak = 0;
+                    msgEl.innerHTML = `<span class="ng">ちがうよ</span>（こたえ：${answer}）`;
+                }
+                updateUI();
+
+                if (state.done >= state.total) {
+                    setTimeout(finish, 350);
+                } else {
+                    setTimeout(nextProblem, 450);
+                }
+            }
+
+            function skip() {
+                if (!state) return;
+                const { answer } = state.current;
+                state.done += 1;
+                state.wrong += 1;
+                state.streak = 0;
+                msgEl.innerHTML = `こたえは <b>${answer}</b> だよ。つぎいこう！`;
+                updateUI();
+
+                if (state.done >= state.total) {
+                    setTimeout(finish, 350);
+                } else {
+                    setTimeout(nextProblem, 450);
+                }
+            }
+
+            function speakQuestion() {
+                if (!state || !state.current) return;
+                const { a, b, op } = state.current;
+                const text = (op === "add")
+                    ? `${a} たす ${b} は？`
+                    : `${a} ひく ${b} は？`;
+                if (!("speechSynthesis" in window)) {
+                    msgEl.textContent = "このブラウザは読み上げに対応していないみたい…";
+                    return;
+                }
+                window.speechSynthesis.cancel();
+                const ut = new SpeechSynthesisUtterance(text);
+                ut.lang = "ja-JP";
+                window.speechSynthesis.speak(ut);
+            }
+
+            let big = false;
+            function toggleBig() {
+                big = !big;
+                qEl.style.fontSize = big ? "clamp(46px, 7vw, 78px)" : "";
+                aEl.style.fontSize = big ? "22px" : "";
+                aEl.style.padding = big ? "14px 14px" : "";
+            }
+
+            // events
+            startBtn.addEventListener("click", start);
+            resetBtn.addEventListener("click", reset);
+            okBtn.addEventListener("click", check);
+            skipBtn.addEventListener("click", skip);
+            sayBtn.addEventListener("click", speakQuestion);
+            bigBtn.addEventListener("click", toggleBig);
+
+            aEl.addEventListener("keydown", (e) => {
+                if (e.key === "Enter") check();
+            });
+
+            // init
+            updateUI();
+        })();
+    </script>
+</body>
+
+</html>
